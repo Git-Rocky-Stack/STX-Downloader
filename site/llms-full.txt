@@ -44,16 +44,16 @@ DRM is out of scope: pages that use DRM get no Save button, and STX doesn't save
 ## Requirements
 
 - Windows 10 version 2004 or later, x64.
-- About 400 MB for the app, and about 430 MB for its tools.
+- About 380 MB for the app, and about 450 MB for its tools.
 - No runtime to install first: .NET and the Windows App SDK ship inside the app.
 
-## Download, version 1.2.0
+## Download, version 1.2.1
 
-- Setup: STXDownloader-1.2.0-setup.exe, 254 MB, SHA-256 1E067230272C7223E1A9430E0B9BFF8E3ADF8C8666477CB2323C2592E7590363
-  https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.0/STXDownloader-1.2.0-setup.exe
-- Portable zip: STXDownloader-1.2.0-win-x64.zip, 171 MB, SHA-256 FEAF84A7A1CE1168F31DB827D637F42745886DB1AFF17DA30DFA86BAB53308F1
-  https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.0/STXDownloader-1.2.0-win-x64.zip
-- To check a download, run Get-FileHash .\STXDownloader-1.2.0-setup.exe -Algorithm SHA256 in PowerShell and compare.
+- Setup: STXDownloader-1.2.1-setup.exe, 259 MB, SHA-256 065F96734FBBE7A5E97A521B89BD1E8B73D903CCEEE6AF8F873622E2F4ACF49E
+  https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.1/STXDownloader-1.2.1-setup.exe
+- Portable zip: STXDownloader-1.2.1-win-x64.zip, 171 MB, SHA-256 00B89788B1AA3512F7CE922BFEF6E38B3C5F5230DC78BD189A961CD82AFA4F3F
+  https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.1/STXDownloader-1.2.1-win-x64.zip
+- To check a download, run Get-FileHash .\STXDownloader-1.2.1-setup.exe -Algorithm SHA256 in PowerShell and compare.
 
 ## Install
 
