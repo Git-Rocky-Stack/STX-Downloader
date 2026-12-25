@@ -11,7 +11,7 @@ A Windows app that saves media you're allowed to keep, from YouTube and from web
 >
 > **You are responsible for following each site's terms and the law where you live.**
 
-Published by Strategia-X (Rocky Elsalaymeh). Support: support@strategia-x.com · Version 1.2.0 · [Changelog](CHANGELOG.md)
+Published by Strategia-X (Rocky Elsalaymeh). Support: support@strategia-x.com · Version 1.2.1 · [Changelog](CHANGELOG.md)
 
 ## Contents
 

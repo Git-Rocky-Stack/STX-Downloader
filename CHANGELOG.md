@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 1.2.1 (2026-12-25)
+
+A copy of 1.2.0 started from the zip can no longer install FFmpeg, because the build it asks for by name was taken down. 1.2.1 fixes that, and two faults the tests found on a newer Windows build. Everything else below is the project's page and its builds.
+
+### The release (2026-12-25)
+
+- **The setup and STX's own files are signed**, as in 1.2.0, through Strategia-X's Azure Artifact Signing account, with a timestamp. The setup carries the newest yt-dlp, FFmpeg, FFprobe and Deno, each checked against its publisher's checksum and run once offline before it went in; `BUNDLED-TOOLS.txt`, installed beside them, names each version. The .NET runtime is 10.0.16.
+- **The README inside the download no longer tells you to download it.** A file can't hold its own checksum, so the packed copy named the release before it. `tools/Publish.ps1` now leaves the download link and table out of that copy; the README here keeps them.
 
 ### FFmpeg can be installed again (2026-12-24)
 

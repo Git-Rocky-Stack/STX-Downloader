@@ -50,7 +50,16 @@ foreach ($file in 'manifest.json', 'extension-id.txt', 'detect.js', 'worker.js',
 Copy-Item -LiteralPath (Join-Path $root 'extension\icons') $extension -Recurse
 $tools = New-Item -ItemType Directory -Force (Join-Path $stage 'tools')
 Copy-Item -LiteralPath (Join-Path $root 'tools\Register-NativeHost.ps1') $tools
-foreach ($doc in 'README.md', 'LICENSE') { Copy-Item -LiteralPath (Join-Path $root $doc) $stage }
+Copy-Item -LiteralPath (Join-Path $root 'LICENSE') $stage
+# The packed README leaves out the download link and table: a file can't hold its own checksum, so in here they could
+# only name the release before this one. Whoever is reading this copy has it already.
+$readme = Get-Content -LiteralPath (Join-Path $root 'README.md') -Raw
+foreach ($part in '\*\*\[Download \d+\.\d+\.\d+\]\([^)]+\)\*\* · ', '(?s)Download from the \[\d+\.\d+\.\d+ release\].*?(?=1\. Run `STXDownloader-)') {
+    if ([regex]::Matches($readme, $part).Count -ne 1) { throw "README.md no longer has one part matching: $part" }
+    $readme = [regex]::Replace($readme, $part, '')
+}
+$readme = $readme -replace 'STXDownloader-\d+\.\d+\.\d+-setup\.exe', "STXDownloader-$Version-setup.exe"
+Set-Content -LiteralPath (Join-Path $stage 'README.md') -Value $readme -Encoding utf8 -NoNewline
 $docs = New-Item -ItemType Directory -Force (Join-Path $stage 'docs')
 foreach ($doc in 'THIRD_PARTY.md', 'PERFORMANCE.md', 'REAL-SITE-CHECKS.md') { Copy-Item -LiteralPath (Join-Path $root "docs\$doc") $docs }
 Get-ChildItem -LiteralPath $stage -Filter *.pdb -Recurse | Remove-Item -Confirm:$false
