@@ -90,16 +90,18 @@ public sealed class SettingsTests : IDisposable
     // 2026-11-15: a save failed once with "Access to the path is denied" as it swapped in the new file. Windows answers
     // that while another process has the old file open without delete sharing, as a virus scanner reading a file just
     // written does. The settings change threw out of the app's handler. Only Windows refuses that swap; Linux allows it.
+    // The hold ends on a thread of its own: a pool thread can come too late on a busy machine, after the save gave up.
     [Fact]
-    public async Task A_save_waits_out_a_brief_hold_on_the_file()
+    public void A_save_waits_out_a_brief_hold_on_the_file()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Only Windows refuses to replace a file another process has open.");
         var store = new SettingsStore(Path_);
         store.Save(new AppSettings());
         var held = new FileStream(Path_, FileMode.Open, FileAccess.Read, FileShare.Read);
-        var release = Task.Run(async () => { await Task.Delay(150); held.Dispose(); });
+        var release = new Thread(() => { Thread.Sleep(150); held.Dispose(); });
+        release.Start();
         store.Save(new AppSettings { MaxParallel = 5 });
-        await release;
+        release.Join();
         Assert.Equal(5, store.Load().MaxParallel);
     }
 
