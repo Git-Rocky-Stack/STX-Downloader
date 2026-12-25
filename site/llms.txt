@@ -11,6 +11,7 @@ One Windows app for three jobs: save, check and play. DRM-protected media is out
 - [Download](https://git-rocky-stack.github.io/STX-Downloader/#download): the signed setup and the portable zip, with their SHA-256 hashes
 - [Full reference](https://git-rocky-stack.github.io/STX-Downloader/llms-full.txt): all of it in plain text
 - [Release history](https://git-rocky-stack.github.io/STX-Downloader/long-llms.txt): the notes of each release, newest first, made from the changelog
+- [STX Downloader at Strategia-X](https://www.strategia-x.com/products/stx-downloader/): the publisher's page, with the specs, the first save step by step, an FAQ, and what has and hasn't been tested
 
 ## Source
 
