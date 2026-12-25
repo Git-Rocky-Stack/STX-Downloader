@@ -206,7 +206,7 @@ ffprobe.exe   from $($ffmpeg.Url)
               License: GNU GPL version 3 (FFmpeg-LICENSE.txt). This build enables GPL components, libx264 among them.
               Source: FFmpeg's source is at https://github.com/FFmpeg/FFmpeg, at the commit named in the version line
               above (the part after "-g"). The scripts that configure and compile this build, with the source of every
-              library inside it, are at https://github.com/FFmpeg-Builds/FFmpeg-Builds (release branch 9.0, win64-gpl).
+              library inside it, are at https://github.com/FFmpeg-Builds/FFmpeg-Builds (release branch $($ffZipName -replace '^ffmpeg-n([0-9.]+)-.*$', '$1'), win64-gpl).
 
 deno.exe      $($versions['deno.exe'])
               $($deno.Url)

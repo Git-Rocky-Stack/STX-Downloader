@@ -33,14 +33,17 @@ jobs:
         shell: pwsh
         run: |
           $base = 'https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest'
-          $zip = 'ffmpeg-n9.0-latest-win64-gpl-9.0.zip'
+          if ((Get-Content src/Stx.Tools/FfmpegSource.cs -Raw) -notmatch 'const string ZipName = "([^"]+)"') { throw 'FfmpegSource.cs no longer sets ZipName as a plain string' }
+          $zip = $Matches[1]
           $dir = Join-Path $env:RUNNER_TEMP 'ffmpeg'
-          Invoke-WebRequest "$base/$zip" -OutFile (Join-Path $env:RUNNER_TEMP $zip) -MaximumRetryCount 10 -RetryIntervalSec 30
           # GitHub serves the checksum list as binary, so it's saved and read as lines rather than taken from .Content.
           Invoke-WebRequest "$base/checksums.sha256" -OutFile (Join-Path $env:RUNNER_TEMP 'ffmpeg.sha256') -MaximumRetryCount 10 -RetryIntervalSec 30
           $want = (Get-Content (Join-Path $env:RUNNER_TEMP 'ffmpeg.sha256') | Where-Object { $_ -match [regex]::Escape($zip) } | Select-Object -First 1) -split '\s+' | Select-Object -First 1
+          # The release lists only what is still being built. This stops here, rather than after five minutes of 404s.
+          if (-not $want) { throw "The FFmpeg builds no longer list ${zip}: move FfmpegSource.ZipName to a release they do, and test with it" }
+          Invoke-WebRequest "$base/$zip" -OutFile (Join-Path $env:RUNNER_TEMP $zip) -MaximumRetryCount 10 -RetryIntervalSec 30
           $got = (Get-FileHash (Join-Path $env:RUNNER_TEMP $zip) -Algorithm SHA256).Hash
-          if (-not $want -or $got -ne $want) { throw "FFmpeg's sha256 is $got; its publisher says $want" }
+          if ($got -ne $want) { throw "FFmpeg's sha256 is $got; its publisher says $want" }
           Expand-Archive (Join-Path $env:RUNNER_TEMP $zip) -DestinationPath $dir
           (Get-ChildItem $dir -Recurse -Filter ffmpeg.exe | Select-Object -First 1).DirectoryName | Add-Content $env:GITHUB_PATH
       - name: Build
@@ -81,12 +84,14 @@ jobs:
         shell: bash
         run: |
           base=https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest
-          archive=ffmpeg-n9.0-latest-linux64-gpl-9.0.tar.xz
-          curl -fsSL --retry 10 --retry-delay 30 --retry-all-errors -o "$RUNNER_TEMP/$archive" "$base/$archive"
+          zip=$(sed -n 's/.*const string ZipName = "\([^"]*\)".*/\1/p' src/Stx.Tools/FfmpegSource.cs)
+          archive=${zip/win64/linux64}; archive=${archive%.zip}.tar.xz
           curl -fsSL --retry 10 --retry-delay 30 --retry-all-errors -o "$RUNNER_TEMP/ffmpeg.sha256" "$base/checksums.sha256"
-          want=$(grep " $archive\$" "$RUNNER_TEMP/ffmpeg.sha256" | cut -d' ' -f1)
+          want=$(grep " $archive\$" "$RUNNER_TEMP/ffmpeg.sha256" | cut -d' ' -f1 || true)
+          [ -n "$zip" ] && [ -n "$want" ] || { echo "The FFmpeg builds no longer list $archive: move FfmpegSource.ZipName to a release they do, and test with it"; exit 1; }
+          curl -fsSL --retry 10 --retry-delay 30 --retry-all-errors -o "$RUNNER_TEMP/$archive" "$base/$archive"
           got=$(sha256sum "$RUNNER_TEMP/$archive" | cut -d' ' -f1)
-          [ -n "$want" ] && [ "$got" = "$want" ] || { echo "FFmpeg's sha256 is $got; its publisher says $want"; exit 1; }
+          [ "$got" = "$want" ] || { echo "FFmpeg's sha256 is $got; its publisher says $want"; exit 1; }
           tar -xJf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP"
           dirname "$(find "$RUNNER_TEMP" -name ffmpeg -type f -path '*/bin/*' | head -1)" >> "$GITHUB_PATH"
       - name: Test

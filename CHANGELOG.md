@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### FFmpeg can be installed again (2026-12-24)
+
+- **STX installs FFmpeg 9.1, and no longer depends on one release staying up.** The FFmpeg builds list only the releases still being built, and in December they dropped 9.0 for 9.1. STX 1.2.0 asks for 9.0 by name, so a copy started from the zip can't install FFmpeg; the setup carries its own and isn't affected. STX now reads the publisher's checksum list first: it takes the build it is tested with while that is listed, else the newest numbered release of the same kind (64-bit Windows, GPL, not a development, shared or ARM build). Either one still has to match its published SHA-256 and pass the self-test (`FfmpegSource.Choose` in `src/Stx.Tools/FfmpegSource.cs`).
+- **The builds on GitHub work again.** They failed on the same missing file. `build.yml` now reads the FFmpeg build from `FfmpegSource.cs`, so the tests and the app can't name different ones, and it stops with a plain message when the publisher no longer lists it.
+- **The SoundFont step is pinned to a build that lasts.** `tools/vlc/engine.json` named a daily FFmpeg build, which its publisher deletes after about two weeks. It now names a month-end one, kept for about two years. The SoundFont it makes is the same file, byte for byte.
+
 ### Fixes found by the tests on Windows build 26300.9974 (2026-11-15)
 
 - **The default-player readout ignores a choice of an app that is gone.** On build 26300.9974, 36 of the types STX registers still named Media Player's class as the user's choice after Media Player was no longer installed, and Windows opened them with something else. A choice now counts only while its app's class is registered, as Windows reads it (`FileAssociations.ChosenProgId` in `src/Stx.Core/Library/FileAssociations.cs`; `IUserRegistry.ClassExists`).
