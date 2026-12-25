@@ -2,7 +2,7 @@
 
 A Windows app that saves media you're allowed to keep, from YouTube and from web pages, tells you what the audio really is, and plays your whole collection with VLC's engine. It looks like a piece of solid-state rack gear, because that's the point.
 
-**[Download 1.2.0](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/tag/v1.2.0)** · [Project page](https://git-rocky-stack.github.io/STX-Downloader/) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+**[Download 1.2.1](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/tag/v1.2.1)** · [Project page](https://git-rocky-stack.github.io/STX-Downloader/) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
 
 ![The STX console: the header with ENGINE CURRENT lit, the Source plate, and a Queue of three jobs with their meters](site/screens/console-dark.png)
 
@@ -30,20 +30,20 @@ Published by Strategia-X (Rocky Elsalaymeh). Support: support@strategia-x.com ·
 | | |
 |---|---|
 | **Windows** | Windows 10 version 2004 or later, x64 |
-| **Disk** | About 400 MB for the app, and about 430 MB for its tools, which the setup installs with it |
+| **Disk** | About 380 MB for the app, and about 450 MB for its tools, which the setup installs with it |
 | **Account** | Your own: no administrator prompt |
 | **Nothing else** | .NET and the Windows App SDK ship inside the app, so there's no runtime to install first (`Stx.App.csproj`, `SelfContained`) |
 
-Download from the [1.2.0 release](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/tag/v1.2.0):
+Download from the [1.2.1 release](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/tag/v1.2.1):
 
 | File | Size | SHA-256 |
 |---|---|---|
-| [`STXDownloader-1.2.0-setup.exe`](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.0/STXDownloader-1.2.0-setup.exe), the installer | 254 MB | 1E067230272C7223E1A9430E0B9BFF8E3ADF8C8666477CB2323C2592E7590363 |
-| [`STXDownloader-1.2.0-win-x64.zip`](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.0/STXDownloader-1.2.0-win-x64.zip), the app alone | 171 MB | FEAF84A7A1CE1168F31DB827D637F42745886DB1AFF17DA30DFA86BAB53308F1 |
+| [`STXDownloader-1.2.1-setup.exe`](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.1/STXDownloader-1.2.1-setup.exe), the installer | 259 MB | 065F96734FBBE7A5E97A521B89BD1E8B73D903CCEEE6AF8F873622E2F4ACF49E |
+| [`STXDownloader-1.2.1-win-x64.zip`](https://github.com/Git-Rocky-Stack/STX-Downloader/releases/download/v1.2.1/STXDownloader-1.2.1-win-x64.zip), the app alone | 171 MB | 00B89788B1AA3512F7CE922BFEF6E38B3C5F5230DC78BD189A961CD82AFA4F3F |
 
-To check a download, run `Get-FileHash .\STXDownloader-1.2.0-setup.exe -Algorithm SHA256` in PowerShell and compare.
+To check a download, run `Get-FileHash .\STXDownloader-1.2.1-setup.exe -Algorithm SHA256` in PowerShell and compare.
 
-1. Run `STXDownloader-1.2.0-setup.exe`. It installs for your account only, and uninstalls from Windows Settings (`tools/installer/STXDownloader.iss`, `PrivilegesRequired=lowest`). Your saved media is never removed.
+1. Run `STXDownloader-1.2.1-setup.exe`. It installs for your account only, and uninstalls from Windows Settings (`tools/installer/STXDownloader.iss`, `PrivilegesRequired=lowest`). Your saved media is never removed.
 2. The setup also installs yt-dlp, FFmpeg and Deno, each checked against the checksum its publisher posts when the setup was built, so the first launch has nothing to download and works offline (`tools/Publish.ps1`). While **TOOL UPDATES** is on, STX keeps yt-dlp current by itself. The zip carries the app alone, and its first launch downloads the tools. See [third-party software](docs/THIRD_PARTY.md).
 
 The setup and the app's own files are signed through Azure Artifact Signing. Windows shows the certificate's validated name as the publisher: Sharif Elsalaymeh.
