@@ -3,6 +3,7 @@
 > A Windows app that saves media you're allowed to keep, from YouTube and from web pages, tells you what the audio really is, and plays your whole collection with VLC's engine. Open source under the MIT license, published by Strategia-X (Rocky Elsalaymeh).
 
 Project page: https://git-rocky-stack.github.io/STX-Downloader/
+Publisher's page: https://www.strategia-x.com/products/stx-downloader/
 Source: https://github.com/Git-Rocky-Stack/STX-Downloader
 
 DRM is out of scope: pages that use DRM get no Save button, and STX doesn't save or play DRM media. You're responsible for each site's terms and the law where you live.
