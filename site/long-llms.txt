@@ -2,7 +2,46 @@
 
 > The release notes of STX Downloader, newest first, as its CHANGELOG gives them. The project page is https://git-rocky-stack.github.io/STX-Downloader/ and its short index is https://git-rocky-stack.github.io/STX-Downloader/llms.txt.
 
-Notes for 2 releases; the newest is 1.2.0 (2026-11-15). Source: https://github.com/Git-Rocky-Stack/STX-Downloader/blob/main/CHANGELOG.md
+Notes for 3 releases; the newest is 1.2.1 (2026-12-25). Source: https://github.com/Git-Rocky-Stack/STX-Downloader/blob/main/CHANGELOG.md
+
+## 1.2.1 (2026-12-25)
+
+A copy of 1.2.0 started from the zip can no longer install FFmpeg, because the build it asks for by name was taken down. 1.2.1 fixes that, and two faults the tests found on a newer Windows build. Everything else below is the project's page and its builds.
+
+### The release (2026-12-25)
+
+- **The setup and STX's own files are signed**, as in 1.2.0, through Strategia-X's Azure Artifact Signing account, with a timestamp. The setup carries the newest yt-dlp, FFmpeg, FFprobe and Deno, each checked against its publisher's checksum and run once offline before it went in; `BUNDLED-TOOLS.txt`, installed beside them, names each version. The .NET runtime is 10.0.16.
+- **The README inside the download no longer tells you to download it.** A file can't hold its own checksum, so the packed copy named the release before it. `tools/Publish.ps1` now leaves the download link and table out of that copy; the README here keeps them.
+
+### FFmpeg can be installed again (2026-12-24)
+
+- **STX installs FFmpeg 9.1, and no longer depends on one release staying up.** The FFmpeg builds list only the releases still being built, and in December they dropped 9.0 for 9.1. STX 1.2.0 asks for 9.0 by name, so a copy started from the zip can't install FFmpeg; the setup carries its own and isn't affected. STX now reads the publisher's checksum list first: it takes the build it is tested with while that is listed, else the newest numbered release of the same kind (64-bit Windows, GPL, not a development, shared or ARM build). Either one still has to match its published SHA-256 and pass the self-test (`FfmpegSource.Choose` in `src/Stx.Tools/FfmpegSource.cs`).
+- **The builds on GitHub work again.** They failed on the same missing file. `build.yml` now reads the FFmpeg build from `FfmpegSource.cs`, so the tests and the app can't name different ones, and it stops with a plain message when the publisher no longer lists it.
+- **Every build uses .NET 10, the version STX is made and tested with.** GitHub's Windows machines gained .NET 11 in December, and with no version named the build moved to it by itself and failed on its new rules. `global.json` now asks for the newest .NET 10 SDK installed.
+- **The SoundFont step is pinned to a build that lasts.** `tools/vlc/engine.json` named a daily FFmpeg build, which its publisher deletes after about two weeks. It now names a month-end one, kept for about two years. The SoundFont it makes is the same file, byte for byte.
+
+### Fixes found by the tests on Windows build 26300.9974 (2026-11-15)
+
+- **The default-player readout ignores a choice of an app that is gone.** On build 26300.9974, 36 of the types STX registers still named Media Player's class as the user's choice after Media Player was no longer installed, and Windows opened them with something else. A choice now counts only while its app's class is registered, as Windows reads it (`FileAssociations.ChosenProgId` in `src/Stx.Core/Library/FileAssociations.cs`; `IUserRegistry.ClassExists`).
+- **Saving settings waits out a brief hold on the file.** A save failed once with "Access to the path is denied" as it swapped in the new file, which is Windows' answer while another process has the old one open, as a virus scanner reading a file just written does. A change in Settings threw out of the app when that happened. The swap is now tried again, a little later each time, for under a second before the save gives up (`SettingsStore.Save` in `src/Stx.Core/Settings/AppSettings.cs`).
+
+### The project page, rebuilt as a rack (2026-11-15)
+
+- **The page is rebuilt from the ground up** as a piece of rack gear, in a black and an aluminum finish (`site/index.html`, `site/css/stx.css`, `site/js/stx.js`). Nothing is kept from the first page.
+- **Its screws, LEDs, meter segments, digits, pads and brushed grain are drawn by the app's own art code** (`tools/site/SiteArt`, into `site/art/`). `build.yml` redraws them and fails when the committed images differ (`--check`).
+- **Every screen is captured from 1.2.0 in both finishes** (`site/screens/`), and the README points there. The first page's `site/screenshots/` is gone.
+- **`tools/site/check-site.mjs` is rewritten for this page.** It holds the page to the README's download table: the version, file names, sizes, SHA-256 hashes and links, in its attributes, the text people read, its structured data and its `llms` files. A release that forgets the page can't publish it.
+- **The page serves its own fonts**, Cascadia Mono and Selawik, under the SIL Open Font License (`site/fonts/`, [third-party software](https://github.com/Git-Rocky-Stack/STX-Downloader/blob/main/docs/THIRD_PARTY.md)).
+- **The sitemap's dates come from git.** `tools/site/lastmod.mjs` gives each URL the date of the last commit that changed the files behind it, and `pages.yml` stops a publish whose sitemap disagrees (`--check`, on a full-history checkout).
+- **A release history for language models**, `site/long-llms.txt`: the notes of each released version in this file, newest first, made by `tools/site/long-llms.mjs`. It is in the sitemap and `llms.txt` points to it; the site check requires it, and the publish and the tests stop when it differs from what this file makes (`--check`).
+
+### Public, with a project page (2026-11-15)
+
+- **The repository is public**, under the MIT license it always had (`LICENSE`).
+- **A project page** at https://git-rocky-stack.github.io/STX-Downloader/: what STX does, screens of every plate, both 1.2.0 downloads with their SHA-256, the release history, and what has and hasn't been tested. It's a single static page in `site/`, published by `.github/workflows/pages.yml` on every push to main that touches it, with a sitemap, `robots.txt`, `llms.txt`, `llms-full.txt`, structured data, and an IndexNow ping after each publish.
+- **`tools/site/check-site.mjs` gates the publish.** It fails on a file the page points at that isn't there, an image without alt text or size, a missing search or social tag, structured data that doesn't parse, a sitemap that doesn't match `site/`, or an em dash or emoji in the page, its text files or the README. A missing image, a sitemap entry for a file that isn't there, an em dash and an emoji were each injected and caught; the alt text, tag and structured-data checks weren't tried that way.
+- **The screens are new captures from 1.2.0**, drawn by the app's own panels on sample data (`tools/Capture-Gallery.ps1`), in `site/screenshots/` (since moved to `site/screens/`, above). The README shows five of them, and links both downloads with their hashes.
+- **The README** gains a download table, the Screens section, and Contributing.
 
 ## 1.2.0 (2026-11-15)
 
