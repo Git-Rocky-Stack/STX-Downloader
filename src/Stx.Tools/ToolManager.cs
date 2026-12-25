@@ -247,7 +247,8 @@ public sealed class ToolManager(HttpClient http, string root, ToolOptions option
     async Task InstallFfmpegAsync(IProgress<ToolStatus>? progress, CancellationToken cancel)
     {
         string? sums = await TextOrNull(FfmpegSource.Sums, cancel).ConfigureAwait(false);
-        await InstallFromZip("FFmpeg", FfmpegSource.Zip, sums is null ? null : Checksums.Find(sums, FfmpegSource.ZipName),
+        var build = sums is null ? null : FfmpegSource.Choose(sums);
+        await InstallFromZip("FFmpeg", build?.Url ?? FfmpegSource.Zip, build?.Hash,
             [("ffmpeg.exe", "-version"), ("ffprobe.exe", "-version")], progress, cancel).ConfigureAwait(false);
     }
 

@@ -391,6 +391,58 @@ public sealed class ToolManagerTests : IDisposable
         Assert.Equal(ToolHealth.Missing, await Manager().EnsureAsync());
     }
 
+    /// <summary>A win64 GPL zip of FFmpeg under any name, as the builds' release lists it.</summary>
+    string PublishFfmpeg(string zipName, string body)
+    {
+        byte[] zip = Web.Zip(("ffmpeg/bin/ffmpeg.exe", body), ("ffmpeg/bin/ffprobe.exe", body));
+        _web.Files[FfmpegSource.Release + zipName] = zip;
+        return $"{Web.Hash(zip)}  {zipName}\n";
+    }
+
+    // 2026-12: the builds' release dropped 9.0 for 9.1. STX 1.2.0 asked for 9.0 by name, got a 404, and a first run from
+    // the zip ended with TOOLS MISSING.
+    [Fact]
+    public async Task A_dropped_FFmpeg_release_gives_way_to_the_newest_one_listed()
+    {
+        _web.Files.Remove(FfmpegSource.Zip);
+        string sums = PublishFfmpeg("ffmpeg-n9.9-latest-win64-gpl-9.9.zip", "9.9")
+            + PublishFfmpeg("ffmpeg-n9.10-latest-win64-gpl-9.10.zip", "9.10")
+            + PublishFfmpeg("ffmpeg-n8.1-latest-win64-gpl-8.1.zip", "8.1");
+        _web.Files[FfmpegSource.Sums] = Encoding.UTF8.GetBytes(sums);
+
+        Assert.Equal(ToolHealth.Current, await Manager().EnsureAsync());
+        Assert.Equal("9.10", File.ReadAllText(Installed("ffmpeg.exe")));
+    }
+
+    [Fact]
+    public async Task The_FFmpeg_release_STX_was_tested_with_is_kept_while_it_is_listed()
+    {
+        string sums = PublishFfmpeg("ffmpeg-n99.0-latest-win64-gpl-99.0.zip", "99.0") + PublishFfmpeg(FfmpegSource.ZipName, "tested");
+        _web.Files[FfmpegSource.Sums] = Encoding.UTF8.GetBytes(sums);
+
+        Assert.Equal(ToolHealth.Current, await Manager().EnsureAsync());
+        Assert.Equal("tested", File.ReadAllText(Installed("ffmpeg.exe")));
+    }
+
+    // Development builds, shared builds (their DLLs would be left behind), LGPL builds (no libx264) and other systems'
+    // are never a stand-in, and a name can't lead anywhere but the release.
+    [Theory]
+    [InlineData("ffmpeg-master-latest-win64-gpl.zip")]
+    [InlineData("ffmpeg-n9.9-latest-win64-gpl-shared-9.9.zip")]
+    [InlineData("ffmpeg-n9.9-latest-win64-lgpl-9.9.zip")]
+    [InlineData("ffmpeg-n9.9-latest-winarm64-gpl-9.9.zip")]
+    [InlineData("ffmpeg-n9.9-latest-linux64-gpl-9.9.tar.xz")]
+    [InlineData("ffmpeg-n9.9-latest-win64-gpl-9.8.zip")]
+    [InlineData("../evil/ffmpeg-n9.9-latest-win64-gpl-9.9.zip")]
+    public async Task Another_kind_of_FFmpeg_build_is_not_a_stand_in(string zipName)
+    {
+        _web.Files.Remove(FfmpegSource.Zip);
+        _web.Files[FfmpegSource.Sums] = Encoding.UTF8.GetBytes(PublishFfmpeg(zipName, "wrong"));
+
+        Assert.Equal(ToolHealth.Missing, await Manager().EnsureAsync());
+        Assert.False(File.Exists(Installed("ffmpeg.exe")));
+    }
+
     [Fact]
     public async Task A_failed_download_can_be_retried_by_ensuring_again()
     {

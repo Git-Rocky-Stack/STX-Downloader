@@ -31,9 +31,9 @@
       "quality": 6,
       "sha256": "f5366aec28ba5646f4268fc92789bbb2cbb9aa08a10f6b50876d6d770339ec9f",
       "ffmpeg": {
-        "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-11-07-12-47/ffmpeg-n9.0.2-48-gd4070a14ce-win64-gpl-9.0.zip",
-        "sha256": "b33f1e3383f97c7acc8502e475df2faabcaee7d9605facda9b213cfbb39e0300",
-        "root": "ffmpeg-n9.0.2-48-gd4070a14ce-win64-gpl-9.0"
+        "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-10-31-12-59/ffmpeg-n9.0.2-39-g7adfbe40dc-win64-gpl-9.0.zip",
+        "sha256": "693f3e224bc184b40524a62ca47526cfebaf2504414021b92fe75f677ad868b9",
+        "root": "ffmpeg-n9.0.2-39-g7adfbe40dc-win64-gpl-9.0"
       }
     }
   }
