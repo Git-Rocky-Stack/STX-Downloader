@@ -32,7 +32,7 @@ Not the reference PC. A Core Ultra 7 258V (8 cores), Intel Arc 140V graphics, "S
 ## Checked, and not changed
 
 - **`Restart` waits up to 6 seconds on the UI thread** when ENHANCE changes mid-open. Deliberate: the wait keeps a parse still running off a LibVLC instance about to be disposed. The getter race the reviewer described can't happen in the app: the getters and `Restart` both run on the UI thread.
-- **CI downloads FFmpeg's rolling "latest" build.** Deliberate (commit `2107062`): CI tests the build STX itself downloads, which is also "latest". Its checksum comes from the same release, as the app's does.
+- **CI downloads FFmpeg's rolling "latest" build.** Deliberate (commit `ec4c3bb`): CI tests the build STX itself downloads, which is also "latest". Its checksum comes from the same release, as the app's does.
 - **`LookStartup.Choose`'s unused `windowsIsDark` parameter** is a seam: a test passes both values to prove Windows' theme can't change the result.
 - **`MediaRepo.DeleteItem`, the synchronous `NativeMessaging` wrappers and the `playlists` tables** have no caller in the app. The first two are what tests use (the cascade test, the framing tests); dropping the tables would be a migration with nothing to gain.
 - **Sync-over-async at shutdown (`Composition.cs`) and in `SingleInstance`:** every awaited call uses `ConfigureAwait(false)` and each has a time limit, so neither can deadlock.

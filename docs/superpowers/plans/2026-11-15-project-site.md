@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10 (`net10.0`), xUnit v3 on Microsoft.Testing.Platform, plain HTML/CSS/ES2022 (no framework, no bundler), Node 24 (`node --test`) for the site check, GitHub Pages via `.github/workflows/pages.yml`.
 
-**Spec:** `docs/superpowers/specs/2026-11-15-project-site-design.md` (commit 3d45caa). Approved look: `docs/design/site-v2/hero-rack-stack.html` and option **B** of `docs/design/site-v2/reading-text.html`. Read both before any page task.
+**Spec:** `docs/superpowers/specs/2026-11-15-project-site-design.md` (commit 4ba3d15). Approved look: `docs/design/site-v2/hero-rack-stack.html` and option **B** of `docs/design/site-v2/reading-text.html`. Read both before any page task.
 
 ## Global Constraints
 

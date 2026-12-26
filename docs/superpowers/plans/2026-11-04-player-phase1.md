@@ -8,7 +8,7 @@
 
 **Tech Stack:** .NET 10, WinUI 3 (Windows App SDK 2.6.4, unpackaged, self-contained), CommunityToolkit.Mvvm 8.4, LibVLCSharp 3.x with VideoLAN.LibVLC.Windows (exact versions pinned by S1), xUnit, FFmpeg (already downloaded by the app) for corpus generation.
 
-**Spec:** `docs/superpowers/specs/2026-11-04-vlc-player-design.md` (approved, commit `7e612df`). Phases 2–7 get their own plans after this one ships.
+**Spec:** `docs/superpowers/specs/2026-11-04-vlc-player-design.md` (approved, commit `546804b`). Phases 2–7 get their own plans after this one ships.
 
 ## Global Constraints
 
