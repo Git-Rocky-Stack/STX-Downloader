@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2 (2026-12-31)
 
 With BIT-PERFECT on, pausing a song could end it. This fixes that, and nothing else changes.
 
