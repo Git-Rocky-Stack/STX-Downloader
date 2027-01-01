@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.3 (2027-01-01)
 
 VLC's engine started more slowly in 1.2.2 than in 1.2.1. This fixes that, and nothing else changes.
 
