@@ -21,6 +21,15 @@ public class LibVlcEngineTests
         Assert.True(Fixture.Within(Patience, () => engine.Decoded.Pictures > 0 && engine.Decoded.AudioBlocks > 0), $"decoded {engine.Decoded}");
     }
 
+    [Fact]
+    public void It_starts_from_the_list_of_plugins_that_ships_and_plays()
+    {
+        using var engine = new LibVlcEngine(Fixture.Profile, headless: true);
+        engine.Open(Fixture.File("tiny.mp4"));
+        Assert.True(Fixture.Within(Patience, () => engine.Decoded.Pictures > 0 && engine.Decoded.AudioBlocks > 0), $"state {engine.State}, decoded {engine.Decoded}");
+        Assert.Contains("--no-plugins-scan", engine.StartedWith);
+    }
+
     // Phase 4, done when: an encrypted sample is refused with no playback attempted. The disc is built from sectors
     // carrying CSS's scrambling bits, so nothing encrypted is in the repo, and LibVLC is never given it.
     [Fact]

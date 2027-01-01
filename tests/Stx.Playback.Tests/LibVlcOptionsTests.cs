@@ -49,6 +49,16 @@ public class LibVlcOptionsTests
         Assert.DoesNotContain(LibVlcOptions.For(headless: false), o => o.StartsWith("--soundfont", StringComparison.Ordinal));
     }
 
+    // VLC keeps a list of its plugins, with the date of each. Where a date differs it loads that plugin to look at it, and a zip or a
+    // setup holds local time, so in another time zone all 313 differ: the engine then took 0.3 s to start instead of 0.03 (2027-01-01).
+    [Fact]
+    public void Vlc_goes_by_its_list_of_plugins_when_there_is_one()
+    {
+        Assert.Contains("--no-plugins-scan", LibVlcOptions.For(headless: false, pluginList: true));
+        // Without the list it would know of no plugin, and nothing would play.
+        Assert.DoesNotContain("--no-plugins-scan", LibVlcOptions.For(headless: false));
+    }
+
     [Fact]
     public void Swap_chain_options_are_appended()
     {

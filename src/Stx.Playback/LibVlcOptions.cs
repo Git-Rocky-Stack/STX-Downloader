@@ -19,12 +19,15 @@ public static class LibVlcOptions
     /// <param name="passthrough">BIT-PERFECT's film route: AC3, E-AC3, DTS and TrueHD go to the receiver as they are, in
     /// exclusive mode. VLC reads this once, when it starts (modules/audio_output/mmdevice.c), so it can't follow the
     /// setting live.</param>
-    public static string[] For(bool headless, IReadOnlyList<string>? swapChain = null, bool realAudio = false, string? soundFont = null, bool passthrough = false, EnhanceLevel enhance = EnhanceLevel.Off)
+    /// <param name="pluginList">VLC's list of its plugins, plugins.dat, is there. VLC then goes by it and doesn't look at the plugins
+    /// themselves: it would compare their dates with the list's, and load every one again wherever a zip or a setup changed those.</param>
+    public static string[] For(bool headless, IReadOnlyList<string>? swapChain = null, bool realAudio = false, string? soundFont = null, bool passthrough = false, EnhanceLevel enhance = EnhanceLevel.Off, bool pluginList = false)
     {
         var options = new List<string> { "--no-lua" };
         options.AddRange(Enhance.Options(enhance));
         if (passthrough) options.Add("--mmdevice-passthrough=2");
         if (headless && !realAudio) options.Add("--aout=dummy");
+        if (pluginList) options.Add("--no-plugins-scan");
         if (soundFont is not null) options.Add("--soundfont=" + soundFont);
         if (swapChain is not null) options.AddRange(swapChain);
         return [.. options];

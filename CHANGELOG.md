@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+VLC's engine started more slowly in 1.2.2 than in 1.2.1. This fixes that, and nothing else changes.
+
+### VLC's engine starts at once again (2027-01-01)
+
+- **The first film or song that VLC's engine plays starts about a quarter of a second sooner.** VLC keeps a list of its plugins with the date of each, and loads every plugin whose date differs to look at it again. 1.2.2 was built from a copy of the project in which all 313 had new dates, so VLC loaded them all: on the PC it was measured on, the engine took about 0.3 s to start, and 0.8 s the first time after unpacking, where 1.2.1 took 0.04 s.
+- **The dates don't matter any more.** STX now tells VLC to go by its list and not to look at the files (`--no-plugins-scan` in `src/Stx.Playback/LibVlcOptions.cs`), which takes 0.03 s. Zips and setups hold local time, so earlier versions should have had the same delay on PCs in another time zone than the one they were built in; that was worked out, not measured.
+- If the list is missing, VLC looks at every plugin as before, so everything still plays. What is played, and how it sounds and looks, is the same as in 1.2.2.
+
 ## 1.2.2 (2026-12-31)
 
 With BIT-PERFECT on, pausing a song could end it. This fixes that, and nothing else changes.

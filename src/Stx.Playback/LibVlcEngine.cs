@@ -31,6 +31,9 @@ public sealed class LibVlcEngine : IPlaybackEngine
     /// <summary>The General MIDI SoundFont shipped beside the engine: FluidR3_GM as SoundFont 3 (tools/vlc/engine.json).</summary>
     public static string ShippedSoundFont => Path.Combine(AppContext.BaseDirectory, "libvlc", "soundfonts", "FluidR3_GM.sf3");
 
+    /// <summary>What VLC knows of its plugins without loading them. tools/vlc/Get-Engine.ps1 makes it, for just the plugins that ship.</summary>
+    public static string ShippedPluginList => Path.Combine(AppContext.BaseDirectory, "libvlc", "win-x64", "plugins", "plugins.dat");
+
     static readonly Lazy<bool> NativeReady = new(() => { LibVLCSharp.Shared.Core.Initialize(); return true; });
 
     readonly bool _headless;
@@ -162,6 +165,9 @@ public sealed class LibVlcEngine : IPlaybackEngine
 
     /// <summary>Errors LibVLC logged since the last <see cref="Open"/>, newest last.</summary>
     public IReadOnlyList<string> LoggedErrors => [.. _errors];
+
+    /// <summary>The options VLC was started with last, for the tests.</summary>
+    public IReadOnlyList<string> StartedWith { get; private set; } = [];
 
     /// <summary>Every line LibVLC logs, as module and message, for diagnosis (the player gallery's STX_PLAYER_VLCLOG). Raised on LibVLC's log thread.</summary>
     public event Action<string, string>? Logged;
@@ -376,7 +382,9 @@ public sealed class LibVlcEngine : IPlaybackEngine
         _swapChain = swapChain;
         // Debug level, so the decoder LibVLC picks can be read from its log.
         string? soundFont = File.Exists(ShippedSoundFont) ? ShippedSoundFont : null;
-        var vlc = new LibVLC(enableDebugLogs: true, LibVlcOptions.For(_headless, swapChain, _realAudio, soundFont, Passthrough, _enhance));
+        string[] options = LibVlcOptions.For(_headless, swapChain, _realAudio, soundFont, Passthrough, _enhance, File.Exists(ShippedPluginList));
+        StartedWith = options;
+        var vlc = new LibVLC(enableDebugLogs: true, options);
         vlc.Log += OnLog;
         var player = new MediaPlayer(vlc) { Volume = _volume };
         if (_headless) DrawIntoMemory(player);
