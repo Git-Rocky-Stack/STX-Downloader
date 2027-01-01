@@ -54,6 +54,7 @@ public sealed class ExclusiveRenderer : IDisposable
     int _runs;
     Thread? _thread;
     volatile bool _paused;
+    int _resumes;
     long _framesWritten;
     int _disposed;
 
@@ -193,6 +194,8 @@ public sealed class ExclusiveRenderer : IDisposable
     public void Resume()
     {
         ObjectDisposedException.ThrowIf(_disposed != 0, this);
+        // Counted before the pause is over: the pump looks at them in the other order.
+        Interlocked.Increment(ref _resumes);
         _paused = false;
         _client.Start();
     }
@@ -207,14 +210,19 @@ public sealed class ExclusiveRenderer : IDisposable
         {
             while (!run.Stopping)
             {
+                int resumes = Volatile.Read(ref _resumes);
                 if (!_ready.WaitOne(Stalled))
                 {
-                    if (_paused || run.Stopping) continue;
+                    // The device has its two seconds from the last Resume, not from when this wait began, which may have been
+                    // before the pause.
+                    if (_paused || run.Stopping || resumes != Volatile.Read(ref _resumes)) continue;
                     // Review 2026-11-07: this used to end the pump quietly, leaving the plate on PLAYING with the time
                     // frozen (a USB DAC that hangs does this). Now the plate says the device stopped.
                     throw new TimeoutException("IT HASN'T ASKED FOR SOUND IN 2 SECONDS");
                 }
-                if (run.Stopping || _paused) continue;
+                if (run.Stopping) continue;
+                // Paused or not, a request is answered: the device asks once more as it's stopped, and one that gets nothing
+                // for it never asks again (found 2026-12-31: a pause ended the song). What it's given is heard after Resume.
                 if (ended) break;
                 ended = !Fill(run);
             }

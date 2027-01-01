@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+With BIT-PERFECT on, pausing a song could end it. This fixes that, and nothing else changes.
+
+### A pause no longer ends a bit-perfect song (2026-12-31)
+
+- **A song played BIT-PERFECT goes on after a pause.** A sound device that STX holds to itself asks for sound once more as it is stopped. STX ignored that request, the device then never asked again, and two seconds after PLAY the plate said THE SOUND DEVICE STOPPED: IT HASN'T ASKED FOR SOUND IN 2 SECONDS. On the PC it was found on, the first pause ended the song every time. The request is now answered, paused or not (`Pump` in `src/Stx.Playback/ExclusiveRenderer.cs`).
+- **Going on about two seconds after a pause isn't taken for a dead device.** The same words could come then, because the two seconds were counted from the pause. They are counted from PLAY now.
+- Both are tested on a real sound device, in `tests/Stx.Playback.Tests/BitPerfectEngineTests.cs`, and each test was seen to fail without its fix. Only built-in speakers were at hand; a USB DAC wasn't tried. With BIT-PERFECT off nothing was wrong, and nothing has changed.
+
 ## 1.2.1 (2026-12-25)
 
 A copy of 1.2.0 started from the zip can no longer install FFmpeg, because the build it asks for by name was taken down. 1.2.1 fixes that, and two faults the tests found on a newer Windows build. Everything else below is the project's page and its builds.

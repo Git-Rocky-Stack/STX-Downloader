@@ -147,6 +147,50 @@ public sealed class BitPerfectDeviceTests : IDisposable
         Assert.Equal("", engine.AudioReadout);
     }
 
+    // Found 2026-12-31, in 1.2.1: a held device asks for sound once more as it is stopped. The pump took that request and gave
+    // nothing for it, the device never asked again, and two seconds later the plate said that it had stopped. On the PC it
+    // was found on, the first pause ended the song.
+    [Fact]
+    public void A_held_track_goes_on_after_every_pause()
+    {
+        using var engine = Held(Flac(16, 48000, seconds: 30));
+        for (int pause = 1; pause <= 6; pause++)
+        {
+            engine.TogglePause();
+            Thread.Sleep(300);
+            Assert.Equal(PlaybackState.Paused, engine.State);
+            var at = engine.Position;
+            engine.TogglePause();
+            Assert.True(Fixture.Within(TimeSpan.FromSeconds(3), () => engine.Position > at + TimeSpan.FromSeconds(0.4)),
+                $"pause {pause}: state {engine.State}, {(engine.Position - at).TotalSeconds:0.00} s played since, error {engine.Error}");
+        }
+        Assert.EndsWith("BIT-PERFECT", engine.AudioReadout);
+    }
+
+    // The same words came when a song went on about two seconds after it was paused: the wait for the device had begun with the
+    // pause, and ran out before the device could ask. It asks within 10 ms of starting, so each of these lands in that gap
+    // on some device; the one this was written on failed at the first.
+    [Fact]
+    public void Going_on_two_seconds_after_a_pause_is_not_a_device_that_stopped()
+    {
+        using var renderer = ExclusiveRenderer.Open(48000, 2, BitPerfect.Candidates(16));
+        string? fault = null;
+        renderer.Faulted += (_, e) => fault = e.Message;
+        renderer.Play(new MemoryStream(new byte[48000 * 4 * 30])); // silence
+        foreach (int wait in new[] { 1994, 1997, 2000, 2003 })
+        {
+            Thread.Sleep(200);
+            var clock = Stopwatch.StartNew();
+            renderer.Pause();
+            Thread.Sleep(wait - 60);
+            SpinWait.SpinUntil(() => clock.ElapsedMilliseconds >= wait);
+            renderer.Resume();
+            long at = renderer.FramesWritten;
+            Assert.True(Fixture.Within(TimeSpan.FromSeconds(1), () => renderer.FramesWritten > at + 4800), $"after {wait} ms no more sound was asked for; {fault}");
+            Assert.Null(fault);
+        }
+    }
+
     // Independent review, finding 10. MusicEngine's end-of-track handler takes its lock; Stop, a seek or the next track
     // takes the same lock and then waits for the renderer's thread. When the end was announced on that thread, a Stop
     // landing as a track ended waited out the whole 3 second join. This sets that race up on purpose: the handler is
