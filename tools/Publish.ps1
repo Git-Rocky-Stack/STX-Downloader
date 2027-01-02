@@ -6,7 +6,7 @@ param(
     [switch] $Sign,
     # The newest Windows SDK's signtool unless given; the machine that signed 1.0.0 had 10.0.26100.0.
     [string] $SignTool,
-    # Inno Setup 6's compiler, installed for every user or for yours alone (its /CURRENTUSER install), unless given.
+    # Inno Setup's compiler, 7 before 6, installed for every user or for yours alone (its /CURRENTUSER install), unless given.
     [string] $InnoSetup
 )
 # Builds the release: the app, the native host beside it, the unpacked extension and its setup script, as a zip and an installer.
@@ -246,10 +246,12 @@ if (-not $built.StartsWith($Version)) { throw "STXDownloader.exe says $built, no
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
 
 $iscc = if ($InnoSetup) { $InnoSetup } else {
-    @((Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'), (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')) |
+    # 7 first: CylancePROTECT quarantines 6's SetupLdr.e32 (2026-12-24), and the build stops without it.
+    $places = $env:ProgramFiles, ${env:ProgramFiles(x86)}, (Join-Path $env:LOCALAPPDATA 'Programs')
+    'Inno Setup 7', 'Inno Setup 6' | ForEach-Object { foreach ($place in $places) { Join-Path $place "$_\ISCC.exe" } } |
         Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 }
-if (-not $iscc -or -not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup 6 not found (install it from https://jrsoftware.org/isdl.php, or pass -InnoSetup)" }
+if (-not $iscc -or -not (Test-Path -LiteralPath $iscc)) { throw "Inno Setup 7 not found (install it from https://jrsoftware.org/isdl.php, or pass -InnoSetup)" }
 $compile = @("/DStage=$stage", "/DTools=$toolStage", "/DAppVersion=$Version", "/DOutputFolder=$Out", '/Qp')
 if ($Sign) {
     # Inno signs Setup and the uninstaller it writes into it, which is why the tool is handed over rather than run after.

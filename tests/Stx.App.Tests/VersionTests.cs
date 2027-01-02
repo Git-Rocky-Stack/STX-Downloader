@@ -47,4 +47,15 @@ public class VersionTests
         Assert.DoesNotMatch(@"\$Version\s*=\s*'\d", File.ReadAllText(Path.Combine(Root(), "tools", "Publish.ps1")));
         Assert.DoesNotMatch(@"#define AppVersion", File.ReadAllText(Path.Combine(Root(), "tools", "installer", "STXDownloader.iss")));
     }
+
+    // CylancePROTECT quarantines Inno Setup 6's SetupLdr.e32 on the PC that builds releases (2026-12-24), so a build that
+    // finds 6 first stops at the installer. 1.2.3 was built with 7.1.1.
+    [Fact]
+    public void The_release_build_looks_for_Inno_Setup_7_before_6()
+    {
+        string publish = File.ReadAllText(Path.Combine(Root(), "tools", "Publish.ps1"));
+        int seven = publish.IndexOf("'Inno Setup 7'", StringComparison.Ordinal), six = publish.IndexOf("'Inno Setup 6'", StringComparison.Ordinal);
+        Assert.True(seven >= 0, "Publish.ps1 never looks for Inno Setup 7");
+        Assert.True(six < 0 || seven < six, "Publish.ps1 takes Inno Setup 6 when 7 is there");
+    }
 }
