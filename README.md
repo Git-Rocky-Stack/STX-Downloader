@@ -179,7 +179,7 @@ node --test "extension/test/*.test.js"
 tools\Publish.ps1        # the zip and the installer; add -Sign to sign
 ```
 
-`Publish.ps1` takes the version from `Directory.Build.props`, and needs [Inno Setup 6](https://jrsoftware.org/isdl.php), installed for everyone or just for you. Signing needs an `az login` that may use the Strategia-X signing account.
+`Publish.ps1` takes the version from `Directory.Build.props`, and needs [Inno Setup 7](https://jrsoftware.org/isdl.php), installed for everyone or just for you (6 also works). Signing needs an `az login` that may use the Strategia-X signing account.
 
 ## More documentation
 
